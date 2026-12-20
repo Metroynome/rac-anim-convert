@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>rac-anim-convert</AssemblyName>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Version>0.1.0</Version>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="catalog/rac?.csv" LogicalName="catalog.%(Filename).csv" />
+		<ReleaseRuntime Include="win-x64;linux-x64;osx-x64;osx-arm64" />
+	</ItemGroup>
+	<Target Name="PublishAll">
+		<Exec Command="dotnet publish &quot;$(MSBuildProjectFullPath)&quot; -c Release -r %(ReleaseRuntime.Identity) --self-contained true -p:PublishSingleFile=true -p:DebugType=None" />
+	</Target>
+</Project>

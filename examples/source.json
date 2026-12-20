@@ -1,0 +1,14 @@
+{
+	"rig": {
+		"game": "rac3", "model": "synthetic-sp",
+		"bones": [
+			{"name":"root","parent":-1,"rest":[0,0,0,1]},
+			{"name":"twist","parent":0,"rest":[0,0,0,1]},
+			{"name":"hand","parent":1,"rest":[0,0,0,1]}
+		]
+	},
+	"frames": [
+		{"time":0,"root":[0,0,0],"rotations":[[0,0,0,1],[0,0,0,1],[0,0,0,1]]},
+		{"time":1,"root":[2,0,0],"rotations":[[0,0,0,1],[0,0,0.707107,0.707107],[0,0,0,1]]}
+	]
+}

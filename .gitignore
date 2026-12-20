@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.bin
+*.p2s
+*.iso
+*.wad
+*.zip
+*.tar.gz
+.DS_Store

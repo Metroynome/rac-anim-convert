@@ -1,0 +1,11 @@
+{
+	"rig": {
+		"game": "rac4", "model": "synthetic-mp",
+		"bones": [
+			{"name":"base","parent":-1,"rest":[0,0,0,1]},
+			{"name":"wrist","parent":0,"rest":[0,0,0,1]}
+		]
+	},
+	"map":{"base":"root","wrist":"hand"},
+	"rootScale":0.5
+}

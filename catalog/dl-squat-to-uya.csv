@@ -1,0 +1,143 @@
+DL campaign,DL multiplayer,DL campaign parent,DL multiplayer parent,UYA campaign,UYA multiplayer,UYA campaign parent,UYA multiplayer parent,Operation
+0,0,-1,-1,0,0,-1,-1,copy rotation
+1,1,0,0,1,1,0,0,compose
+2,2,1,1,1,1,0,0,compose
+3,3,2,2,1,1,0,0,compose
+4,4,3,3,1,1,0,0,compose
+5,5,4,4,2,2,1,1,compose
+6,6,5,5,2,2,1,1,compose
+7,7,6,6,3,3,2,2,copy rotation
+8,8,7,7,4,4,3,3,copy rotation
+9,9,8,8,5,5,4,4,copy rotation
+10,10,9,9,6,6,5,5,copy rotation
+11,11,10,10,7,7,6,6,copy rotation
+12,12,11,11,8,8,7,7,copy rotation
+13,,12,,,,,,omitted
+14,,12,,,,,,omitted
+15,,14,,,,,,omitted
+16,,14,,,,,,omitted
+17,,14,,,,,,omitted
+18,,14,,,,,,omitted
+19,,12,,,,,,omitted
+20,,19,,,,,,omitted
+21,,12,,,,,,omitted
+22,,12,,,,,,omitted
+23,,12,,,,,,omitted
+24,,23,,,,,,omitted
+25,,12,,,,,,omitted
+26,,12,,,,,,omitted
+27,,12,,,,,,omitted
+28,,27,,,,,,omitted
+29,,12,,,,,,omitted
+30,,29,,,,,,omitted
+31,,12,,,,,,omitted
+32,,31,,,,,,omitted
+33,,12,,,,,,omitted
+34,,12,,,,,,omitted
+35,,12,,,,,,omitted
+36,,12,,,,,,omitted
+37,,36,,,,,,omitted
+38,,37,,,,,,omitted
+39,,37,,,,,,omitted
+40,,12,,,,,,omitted
+41,,40,,,,,,omitted
+42,,41,,,,,,omitted
+43,,41,,,,,,omitted
+44,,12,,,,,,omitted
+45,,12,,,,,,omitted
+46,,12,,,,,,omitted
+47,,12,,,,,,omitted
+48,,47,,,,,,omitted
+49,,12,,,,,,omitted
+50,,49,,,,,,omitted
+51,13,10,10,72,47,6,6,copy rotation
+52,14,51,13,73,48,72,47,compose
+53,15,52,14,73,48,72,47,compose
+54,16,53,15,74,49,73,48,copy rotation
+55,17,54,16,75,50,74,49,copy rotation
+56,18,55,17,76,51,75,50,copy rotation
+57,19,56,18,77,52,76,51,compose
+57,19,56,18,80,55,76,51,compose
+57,19,56,18,83,58,76,51,compose
+57,19,56,18,86,61,76,51,compose
+58,20,57,19,77,52,76,51,compose
+59,21,58,20,78,53,77,52,copy rotation
+60,22,59,21,79,54,78,53,copy rotation
+61,23,57,19,80,55,76,51,compose
+62,24,61,23,81,56,80,55,copy rotation
+63,25,62,24,82,57,81,56,copy rotation
+64,26,57,19,83,58,76,51,compose
+65,27,64,26,84,59,83,58,copy rotation
+66,28,65,27,85,60,84,59,copy rotation
+67,29,57,19,86,61,76,51,compose
+68,30,67,29,87,62,86,61,copy rotation
+69,31,68,30,88,63,87,62,copy rotation
+70,32,56,18,89,64,76,51,copy rotation
+71,33,70,32,90,65,89,64,compose
+72,34,71,33,90,65,89,64,compose
+73,35,10,10,52,27,6,6,copy rotation
+74,36,73,35,53,28,52,27,compose
+75,37,74,36,53,28,52,27,compose
+76,38,75,37,54,29,53,28,copy rotation
+77,39,76,38,55,30,54,29,copy rotation
+78,40,77,39,56,31,55,30,copy rotation
+79,41,78,40,57,32,56,31,compose
+79,41,78,40,60,35,56,31,compose
+79,41,78,40,63,38,56,31,compose
+79,41,78,40,66,41,56,31,compose
+80,42,79,41,57,32,56,31,compose
+81,43,80,42,58,33,57,32,copy rotation
+82,44,81,43,59,34,58,33,copy rotation
+83,45,79,41,60,35,56,31,compose
+84,46,83,45,61,36,60,35,copy rotation
+85,47,84,46,62,37,61,36,copy rotation
+86,48,79,41,63,38,56,31,compose
+87,49,86,48,64,39,63,38,copy rotation
+88,50,87,49,65,40,64,39,copy rotation
+89,51,79,41,66,41,56,31,compose
+90,52,89,51,67,42,66,41,copy rotation
+91,53,90,52,68,43,67,42,copy rotation
+92,54,78,40,69,44,56,31,copy rotation
+93,55,92,54,70,45,69,44,compose
+94,56,93,55,70,45,69,44,compose
+95,57,10,10,,,,,omitted
+96,58,10,10,,,,,omitted
+97,59,4,4,98,73,1,1,copy rotation
+98,60,97,59,99,74,98,73,copy rotation
+99,61,98,60,100,75,99,74,copy rotation
+100,62,99,61,101,76,100,75,copy rotation
+101,63,100,62,102,77,101,76,copy rotation
+102,64,4,4,92,67,1,1,copy rotation
+103,65,102,64,93,68,92,67,copy rotation
+104,66,103,65,94,69,93,68,copy rotation
+105,67,104,66,95,70,94,69,copy rotation
+106,68,105,67,96,71,95,70,copy rotation
+,,,,9,9,8,8,idle pose
+,,,,10,10,8,8,idle pose
+,,,,18,11,8,8,idle pose
+,,,,21,12,8,8,idle pose
+,,,,22,13,21,12,idle pose
+,,,,23,14,8,8,idle pose
+,,,,24,15,23,14,idle pose
+,,,,29,16,8,8,idle pose
+,,,,30,17,29,16,idle pose
+,,,,32,18,30,17,idle pose
+,,,,41,19,8,8,idle pose
+,,,,42,20,41,19,idle pose
+,,,,43,21,42,20,idle pose
+,,,,44,22,8,8,idle pose
+,,,,45,23,44,22,idle pose
+,,,,46,24,45,23,idle pose
+,,,,49,25,8,8,idle pose
+,,,,50,26,8,8,idle pose
+,,,,71,46,54,29,identity
+,,,,91,66,74,49,identity
+,,,,97,72,96,71,identity
+,,,,103,78,102,77,identity
+,,,,104,79,1,1,lift idle tail
+,,,,105,80,104,79,idle pose
+,,,,106,81,105,80,idle pose
+,,,,107,82,106,81,idle pose
+,,,,108,83,107,82,idle pose
+,,,,109,84,108,83,idle pose
+,,,,110,85,109,84,idle pose
