@@ -46,13 +46,16 @@ try
 	{
 		case ["dl-wrench-prop", var campaignCore, var heroCore, var wrenchCore, var propPath]:
 			var hero = File.ReadAllBytes(heroCore);
-			var body = DeadlockedSquat.convert(File.ReadAllBytes(campaignCore), hero, 104);
+			var body = HeroTransfer.uyaPreset(new HeroRig("rac4", File.ReadAllBytes(campaignCore)), new HeroRig("rac3mp", hero), 104);
 			var prop = WrenchFlip.convert(hero, body, File.ReadAllBytes(wrenchCore));
 			using (var file = File.Open(propPath, FileMode.CreateNew)) file.Write(prop);
 			return 0;
 		case ["dl-squat" or "dl-sway" or "dl-flail" or "dl-wrench", var skin, var target, var output]:
-			var squat = DeadlockedSquat.convert(File.ReadAllBytes(skin), File.ReadAllBytes(target), args[0] switch { "dl-wrench" => 104, "dl-flail" => 50, "dl-sway" => 90, _ => 88 });
-			using (var file = File.Open(output, FileMode.CreateNew)) file.Write(squat);
+			var slotId = args[0] switch { "dl-wrench" => 104, "dl-flail" => 50, "dl-sway" => 90, _ => 88 };
+			var dlRig = new HeroRig(args[0] == "dl-wrench" ? "rac4" : "rac4mp", File.ReadAllBytes(skin));
+			var uyaRig = new HeroRig("rac3mp", File.ReadAllBytes(target));
+			var preset = HeroTransfer.uyaPreset(dlRig, uyaRig, slotId, followSteps: args[0] == "dl-sway");
+			using (var file = File.Open(output, FileMode.CreateNew)) file.Write(preset);
 			return 0;
 		case ["rac1-pack", var original, var uyaHero, var rac1Clip, var packedPath]:
 			var rac1Packed = Rac1Ratchet.pack(File.ReadAllBytes(original), File.ReadAllBytes(uyaHero), File.ReadAllBytes(rac1Clip));

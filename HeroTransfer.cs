@@ -25,22 +25,119 @@ static class HeroTransfer
 		return j == 19 ? -1 : (i < 47 ? 35 : 13) + j + (j < 2 ? 0 : j < 5 ? 1 : 2);
 	}
 
+	static void fromDl(HeroRig source, HeroKey frame, Quaternion[] t)
+	{
+		var s = Enumerable.Range(0, 69).Select(i => frame.rotation[joint(source, i)]).ToArray();
+		// Stored rotations are inverse local rotations, so children multiply first.
+		t[0] = s[0];
+		t[1] = s[4] * s[3] * s[2] * s[1];
+		t[2] = s[6] * s[5];
+		for (int i = 3; i <= 8; i++) t[i] = s[i + 4];
+		void arm(int a, int b)
+		{
+			t[b] = s[a];
+			t[b + 1] = s[a + 2] * s[a + 1];
+			for (int j = 2; j <= 4; j++) t[b + j] = s[a + j + 1];
+			for (int j = 0; j < 12; j++)
+				t[b + 5 + j] = j % 3 == 0 ? s[a + 7 + j] * s[a + 6] : s[a + 7 + j];
+			t[b + 17] = s[a + 19];
+			t[b + 18] = s[a + 21] * s[a + 20];
+			t[b + 19] = Quaternion.Identity;
+		}
+		arm(13, 47);
+		arm(35, 27);
+		Array.Copy(s, 59, t, 73, 5);
+		Array.Copy(s, 64, t, 67, 5);
+		t[72] = t[78] = Quaternion.Identity;
+	}
+
 	static Vector3 position(HeroRig r, HeroKey f, int j) =>
 		f.channels.TryGetValue((false, j), out var entry) ? entry.value : r.rest[j];
 
-	static Vector3 ankle(HeroRig r, HeroKey f, int side)
+	static Vector3 ankle(HeroRig r, HeroKey f, int side) =>
+		jointPosition(r, f, joint(r, r.dl ? 67 - 5 * side : 70 + 6 * side));
+
+	static Vector3 jointPosition(HeroRig r, HeroKey f, int j, bool bindOffsets = false)
 	{
-		int j = joint(r, r.dl ? 67 - 5 * side : 70 + 6 * side);
 		var v = Vector3.Zero;
 		while (j > 0)
 		{
-			v = position(r, f, j) + Vector3.Transform(v, Quaternion.Conjugate(f.rotation[j]));
+			v = (bindOffsets ? r.rest[j] : position(r, f, j)) + Vector3.Transform(v, Quaternion.Conjugate(f.rotation[j]));
 			int parent = word(r.core, word(r.core, 24) + 16 * j + 12);
 			int next = r.dl ? parent & 127 : (parent >> 6) & 255;
-			check(next < j, "Unexpected leg hierarchy.");
+			check(next < j, "Unexpected joint hierarchy.");
 			j = next;
 		}
 		return v;
+	}
+
+	// Compatibility presets use UYA's idle bounds and face, with planted
+	// feet or a scaled foot path for actions that take a step.
+	internal static byte[] uyaPreset(HeroRig source, HeroRig target, int slot, bool followSteps = false)
+	{
+		var motion = source.read(source.input($"@{slot}"));
+		var idle = target.read(target.input("@0"));
+		var reference = idle.keys[0];
+		var result = new HeroMotion(idle.bounds, 255);
+		var anchors = new Vector3[2];
+		var correction = new Vector3[2];
+		var pelvis = target.rest[1];
+		foreach (var frame in motion.keys)
+		{
+			check(frame.ticks > 0, "Invalid key duration.");
+			var key = new HeroKey(target.count, frame.ticks, frame.time);
+			var rotations = key.rotation;
+			reference.rotation.CopyTo(rotations, 0);
+			fromDl(source, frame, rotations);
+			foreach (var (channel, value) in reference.channels)
+				if (channel.joint is >= 9 and <= 26) key.channels.Add(channel, value);
+
+			pelvis.Z = target.rest[1].Z;
+			key.channels[(false, 1)] = (pelvis, 0);
+			for (int side = 0; side < 2; side++)
+			{
+				var foot = ankle(target, key, side);
+				var path = Vector3.Zero;
+				if (followSteps)
+				{
+					var offset = frame.channels.GetValueOrDefault((false, 4)).value;
+					path = (jointPosition(source, frame, joint(source, 67 - 5 * side), true) + offset) * 1.4f;
+				}
+				if (result.keys.Count == 0) anchors[side] = new Vector3(foot.X, foot.Y, 10) - path;
+				var desired = anchors[side] + path;
+				desired.Z = MathF.Max(10, desired.Z);
+				correction[side] = desired - foot;
+			}
+			var shift = (correction[0] + correction[1]) / 2;
+			pelvis += shift;
+			key.channels[(false, 1)] = (pelvis, 0);
+			for (int side = 0; side < 2; side++)
+			{
+				int hip = 67 + 6 * side;
+				key.add(false, hip, target.rest[hip] + Vector3.Transform(correction[side] - shift, rotations[1]));
+			}
+			liftTail(target, key);
+			for (int i = 0; i < rotations.Length; i++) rotations[i] = Quaternion.Normalize(rotations[i]);
+			result.keys.Add(key);
+		}
+		var data = target.write(result);
+		target.read(data);
+		return data;
+	}
+
+	static void liftTail(HeroRig target, HeroKey key)
+	{
+		// Deadlocked has no tail. Find the smallest lift that clears the ground.
+		var tail = key.rotation[79];
+		float low = 0, high = 1.2f;
+		for (int pass = 0; pass < 12; pass++)
+		{
+			float angle = (low + high) / 2;
+			key.rotation[79] = tail * Quaternion.CreateFromAxisAngle(Vector3.UnitY, -angle);
+			if (Enumerable.Range(79, 7).Min(j => jointPosition(target, key, j).Z) < 320) low = angle;
+			else high = angle;
+		}
+		key.rotation[79] = tail * Quaternion.CreateFromAxisAngle(Vector3.UnitY, -high);
 	}
 
 	static HeroMotion transfer(HeroRig a, HeroMotion motion, HeroRig b, HeroKey? reference)
@@ -65,9 +162,8 @@ static class HeroTransfer
 			foreach (var (src, dst) in map) t.rotation[dst] = f.rotation[src];
 			if (cross && a.dl)
 			{
-				var s = Enumerable.Range(0, 69).Select(i => f.rotation[joint(a, i)]).ToArray();
 				var q = Enumerable.Repeat(Quaternion.Identity, 86).ToArray();
-				DeadlockedSquat.pose(s, q);
+				fromDl(a, f, q);
 				for (int i = 0; i < 86; i++) t.rotation[joint(b, i)] = Quaternion.Normalize(q[i]);
 			}
 			if (reference != null)
