@@ -44,6 +44,27 @@ try
 {
 	switch (args)
 	{
+		case ["auto" or "skin" or "anim", .. var autoArgs]:
+			return AutoAsset.run(args[0], autoArgs);
+		case ["skin-rac4", ..]:
+			throw new InvalidDataException("Use skin <source> rac4 <output> for Deadlocked campaign, or rac4mp for multiplayer.");
+		case ["skin-convert", var fromSkin, var inputSkin, var toSkin, var targetSkin, var outSkin, ..] when args.Length <= 7:
+			return NativeSkin.build(fromSkin, inputSkin, toSkin, targetSkin, outSkin, args.ElementAtOrDefault(6));
+		case ["skin-rac1", var folder, var targetRig, var outFile] when Directory.Exists(folder) || Path.GetFileName(folder).Equals("core.bin", StringComparison.OrdinalIgnoreCase):
+			using (var inputCore = File.OpenRead(Directory.Exists(folder) ? Path.Combine(folder, "core.bin") : folder))
+			{
+				inputCore.Position = 8;
+				int joints = inputCore.ReadByte();
+				if (joints != 86)
+					throw new InvalidDataException($"skin-rac1 targets RAC1 and requires an 86-joint RAC3 multiplayer source. Found {joints} joints. Use skin for other directions.");
+			}
+			return NativeSkin.build("rac3mp", folder, "rac1", targetRig, outFile);
+		case ["skin-rac1", var skinBundle, var rac1Core, var testOutput]:
+			return Rac1Skin.build(skinBundle, rac1Core, testOutput);
+		case ["skin-uya",var sourceFolder,var targetMesh,var skinOut]:
+			return UyaSkin.build(sourceFolder,targetMesh,skinOut);
+		case ["mesh-convert",var srcGame,var meshPath,var dstGame,var mapping,var resultMesh, ..] when args.Length == 6 || args is [.., "--all-parts"] && args.Length == 7:
+			return Mesh.convert(srcGame,meshPath,dstGame,mapping,resultMesh,args.Length == 7);
 		case ["dl-wrench-prop", var campaignCore, var heroCore, var wrenchCore, var propPath]:
 			var hero = File.ReadAllBytes(heroCore);
 			var body = HeroTransfer.uyaPreset(new HeroRig("rac4", File.ReadAllBytes(campaignCore)), new HeroRig("rac3mp", hero), 104);
@@ -123,6 +144,14 @@ try
 		default:
 			Console.WriteLine("""
 				rac-anim-convert
+				  skin <model> [<target> <output|->] [--from profile] [--map file | --save-map file]
+				  anim <hero> <target> <output|-> --clip @slot|file
+				  anim <sequence|motion.json> [<target> <output|->]
+				  auto <source> [<target> <output|->] [--clip @slot|file] [--from profile] [--map file | --save-map file] [--offset N] [--size N] [--viewer folder]
+				  skin-convert <from-profile> <source> <to-profile> <target-core> <new.bin|-> [armor-hero-core]
+				  skin-rac1 <uya-mp-folder|core.bin|usk1.bin> <rac1-hero-core> <new.bin|->
+				  skin-uya <9500-folder> <5916-core> <new.bin|->
+				  mesh-convert <from> <mesh.glb|mesh.dae|viewer.json> <to> <joint-map.json|dl-ratchet|-> <new.json|-> [--all-parts]
 				  detect <file>
 				  bones <rac1..rac6|all> [name-or-id]
 				  dl-wrench-prop <dl-campaign-core> <uya-multiplayer-core> <uya-wrench-core> <new-clip>
@@ -153,7 +182,7 @@ try
 			return args is [] or ["-h"] or ["--help"] ? 0 : 2;
 	}
 }
-catch (Exception e) when (e is IOException or InvalidDataException or JsonException or UnauthorizedAccessException or ArgumentException or OverflowException)
+catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException or InvalidDataException or JsonException or UnauthorizedAccessException or ArgumentException or OverflowException or FormatException or System.Xml.XmlException or InvalidOperationException or OverflowException or KeyNotFoundException)
 {
 	Console.Error.WriteLine(e.Message);
 	return 2;

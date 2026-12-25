@@ -5,7 +5,7 @@ static class HeroTransfer
 {
 	// Multiplayer indices into the matching campaign hierarchy.
 	static readonly int[] uya = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 18, 21, 22, 23, 24, 29, 30, 32, 41, 42, 43, 44, 45, 46, 49, 50, .. Enumerable.Range(52, 59)];
-	static int joint(HeroRig r, int j) => r.count switch
+	internal static int joint(HeroRig r, int j) => r.count switch
 	{
 		111 => uya[j],
 		107 when j >= 13 => j + 38,
@@ -13,7 +13,7 @@ static class HeroTransfer
 	};
 
 	// Put collapsed rotations on the primary joint and leave extra pivots neutral.
-	static int toDl(int i)
+	internal static int toDl(int i)
 	{
 		if (i == 0) return 0;
 		if (i == 1) return 4;
@@ -215,6 +215,7 @@ static class HeroTransfer
 		var b = new HeroRig(to, File.ReadAllBytes(target));
 		var pose = reference == null ? null : b.read(b.input(reference)).keys[0];
 		var data = encode(a, a.read(a.input(clip)), b, pose);
+		if (output == "-") return;
 		using var file = File.Open(output, FileMode.CreateNew);
 		file.Write(data);
 	}

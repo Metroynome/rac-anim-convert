@@ -4,7 +4,72 @@ Convert Ratchet hero animations between RAC1, RAC2, UYA and Deadlocked.
 [Start with hero-convert](#ratchet-hero-conversion-across-rac1-through-rac4)
 or [download a standalone build](https://github.com/Metroynome/rac-anim-convert/releases).
 
-**Testing is limited to the Ratchet hero moby.** Other mobys are cataloged
+## Compatibility
+
+| Conversion | RAC1?4 | Routes involving Size Matters or Secret Agent Clank |
+|---|---|---|
+| Animation JSON with a supplied target rig and joint map | Supported | Supported |
+| Weighted mesh JSON with explicit joint mapping | Supported | Supported |
+| Native hero animation clips | Known hero profiles | No native output. Raw animation inspection only |
+| Native model to RSK1 preview bundle | Supported hero profiles and selected NPC layouts | No native output. Viewer geometry can be decoded to JSON |
+
+The portable tests cover all 30 cross-game directions for both formats
+using synthetic fixtures. Run `python -B Test-Skins.py` after a Release build.
+The separate native tests cover six profiles across four games (RAC1, RAC2,
+RAC3 campaign and multiplayer, RAC4 campaign and multiplayer). RSK1 is a
+preview format. It cannot replace a game core directly. Joint matching
+does not guarantee correct deformation for every character.
+
+## Skin and animation commands
+
+```powershell
+dotnet run -c Release -- skin "<source-folder>"
+dotnet run -c Release -- skin "<source-folder>" rac1 -
+dotnet run -c Release -- skin "<source-folder>" rac1 "<new-output.bin>"
+dotnet run -c Release -- anim "<source-folder>" rac1 "<new-clip.bin>" --clip "@0"
+```
+
+Use `skin` for models and `anim` for animations. Both detect the game and rig.
+Run either command with just the source to inspect it, or with --help for syntax.
+The existing `auto` command remains available for scripts.
+Native NPC skins use automatic matching when no map is supplied. The matcher
+compares root-relative bind positions, hierarchy depth, and branch shapes.
+It assumes compatible rest axes. Extra joints can share a target. Inspect the
+result in motion, especially hands and faces. This does not reweight vertices.
+
+```powershell
+dotnet run -c Release -- skin <npc-folder> <hero-core> - --save-map .\maps\npc.json
+dotnet run -c Release -- skin <npc-folder> <hero-core> <output.bin> --map .\maps\npc.json
+```
+
+Use actual paths in place of the angle brackets. Each JSON key is a zero-based
+source joint and its value is the target joint. Edit values to correct matches.
+The first command creates the map directory and refuses to overwrite a map.
+Use a binary output path instead of the dash to export both in one pass.
+
+Use a folder or core.bin for a native skin. A numbered PNG next to a core
+selects its model. Select a GLB, DAE or viewer JSON instead for intermediate
+mesh output. Select a file from ratchet_seqs for a campaign animation, or
+supply --clip with an embedded slot or a clip filename. JSON motions take a
+target rig JSON. Inspection alone writes nothing. A final dash checks a
+conversion in memory. Existing output files are never overwritten.
+
+The converter reads Wrench gameinfo.txt, checks known hero skeletons, finds
+the campaign rig for separate armor and lists companion files. Short targets
+rac1, rac2, rac3, rac3mp, rac4 and rac4mp search sibling Wrench installations,
+preferring the source region. Supply an exact target core when ambiguous.
+Loose 111-joint sources need --from rac1, rac2 or rac3. For weighted portable
+meshes use --map with a joint map when crossing games.
+
+For rac5 GDE or rac6 cooked geometry, auto calls Decode-Viewer.py with Python
+and the local viewers. Use --viewer to override the decoder folder. For a
+GDE inside payload.bin, pass --offset and --size. A cooked scene with several
+geometries lists their names and offsets unless --offset selects one.
+These routes output intermediate JSON only. Raw RAC5/6 animation detection
+is inspection only. The tool does not automatically transfer a whole animation
+library. Native NPC matching is experimental.
+
+**Native animation tests cover Ratchet hero rigs only.** Other mobys are cataloged
 for reference. Only selected animations have been previewed in PCSX2.
 The Novalis hip-sway preview used ten sampled keys. The full 61-key
 Deadlocked-to-RAC1 preview caused a TLB miss. Keep backups and check
@@ -67,7 +132,7 @@ dotnet run -- bones all Nefarious
 | rac5 | Size Matters | Raw ANIM v15 clip and track tables |
 | rac6 | Secret Agent Clank | Individual APE ANIM chunk and track allocations |
 
-The nearest ancestor gameinfo.txt takes priority. It identifies the Wrench extraction for any file, even a foreign file copied there. Keep original paths for RAC1–4. Detached sequences without identifying metadata may return unknown. Outside Wrench, JSON uses rig.game and native probes are heuristic. Supply individual animation payloads, not archives. Exit codes are 0 for success, 1 for unknown and 2 for errors.
+The nearest ancestor gameinfo.txt takes priority. It identifies the Wrench extraction for any file, even a foreign file copied there. Keep original paths for RAC1â€“4. Detached sequences without identifying metadata may return unknown. Outside Wrench, JSON uses rig.game and native probes are heuristic. Supply individual animation payloads, not archives. Exit codes are 0 for success, 1 for unknown and 2 for errors.
 
 Forge's PackerHelper.cs copies animations between compatible moby folders. That operation does not establish joint correspondence. Keep a separate target profile per character and variant, including SP and MP.
 
@@ -108,14 +173,14 @@ not establish which authoring tools Insomniac used.
 
 | Campaign | Multiplayer |
 |---|---|
-| 0–10 | 0–10 |
+| 0â€“10 | 0â€“10 |
 | 18 | 11 |
-| 21–24 | 12–15 |
-| 29–30 | 16–17 |
+| 21â€“24 | 12â€“15 |
+| 29â€“30 | 16â€“17 |
 | 32 | 18 |
-| 41–46 | 19–24 |
-| 49–50 | 25–26 |
-| 52–110 | 27–85 |
+| 41â€“46 | 19â€“24 |
+| 49â€“50 | 25â€“26 |
+| 52â€“110 | 27â€“85 |
 
 Each multiplayer joint has exactly one campaign match by the first 12 bytes
 of its common translation record. Every surviving parent matches after remapping.
@@ -175,7 +240,7 @@ See [the squat conversion and four-skeleton comparison](DeadlockedSquat.md) for 
 
 Going Commando and UYA use the same 111 Ratchet campaign joint translations
 and parent links. The [UYA map](catalog/uya-ratchet-map.txt) applies to both.
-In the US v2.00 comparison, rotation entries for campaign joints 100–103
+In the US v2.00 comparison, rotation entries for campaign joints 100â€“103
 differ by about 1e-14. The converter allows absolute differences up to 1e-12
 in rotation entries only. The translation records still match exactly.
 
@@ -269,8 +334,122 @@ install the result. Check available space before installation. Absolute
 channels can increase file size.
 
 Run `./Test-Hero.ps1` in PowerShell with the Wrench games directory as
-an optional argument to check all 30 directions. The checker scans
+an optional argument to check all 30 RAC1?4 hero profile directions. The checker scans
 ratchet_seqs folders or populated embedded slots, encodes each motion in
 memory, then decodes and compares timing, loop, rotations and sparse
 channels. Repeated clips across levels count separately. These checks
 do not establish visual accuracy or game engine compatibility.
+
+## Mesh conversion (experimental)
+
+`mesh-convert <from> <input> <to> <joint-map.json|dl-ratchet|-> <output.json|-> [--all-parts]`
+reads Wrench shared-index DAE or GLB meshes and the decoded model JSON from
+the Size Matters and Secret Agent Clank viewers. Use rac1 through rac6 as
+game IDs. A dash for output checks the conversion without writing a file.
+Use a dash for the mapping when keeping the same rig or converting unweighted geometry.
+
+A joint map is an object keyed by source joint number with integer target
+indices, for example `{"0":0,"1":4}`. Each weighted joint needs a mapping.
+The dl-ratchet preset maps RAC4 multiplayer Ratchet to RAC3 multiplayer.
+Weights sharing a target joint are combined. Output is intermediate JSON
+with per-packet geometry, material IDs, UVs, joint palettes and weights
+where available. Viewer material metadata, vertex colors and the source up axis
+are retained. The original skeleton is retained only for unchanged rigs.
+There is no automatic axis conversion, bind-pose adjustment or texture baking.
+DAE geometry with no skin data stays unweighted. RAC5/6 require the decoded
+viewer JSON, not a raw GDE or cooked scene. Only the experimental skin-uya
+path emits a runtime packet bundle for the separate custom-skins module.
+
+
+### Mesh visibility rules
+
+By default, mesh-convert selects the viewer's defaultLod or the lowest numbered
+available level and excludes named Wrench bangle and metal groups. Use
+`--all-parts` to retain every level and attachment for inspection. Keep
+groupName, lod and part when editing the JSON. Do not draw all groups together.
+
+| Game | Source checked | Default / total mesh sections |
+| --- | --- | --- |
+| RAC1 | Hero DAE, high_lod_mesh and low_lod_mesh | 17 / 25 |
+| RAC2 | Armor 0 DAE, v2.00 | 14 / 22 |
+| RAC3 | Multiplayer 5916 GLB, moby_mesh and moby_low_lod_mesh | 230 / 374 |
+| RAC4 | Multiplayer 9500 GLB, base plus five bangle groups | 385 / 490 |
+| Size Matters | models.py selects the level with the most indices | Viewer defaultLod, preserve parts |
+| Secret Agent Clank | cooked.py enumerates GLOD chunks | Viewer defaultLod (0), preserve visibility IDs |
+
+The RAC5 and RAC6 checks decoded real viewer samples (251/865 and 110/111 sections). Their part IDs
+do not establish which accessories should be enabled in gameplay.
+Unrecognized group names are preserved. Check a new model's visibility rules
+before using it at runtime.
+
+GLB primitive counts differ from native packet counts. On the verified
+9500 core, bytes 4 through 7 are 23 high, 0 low, 0 metal, metal start 23.
+USK1 stores all 30 packets for relocation. The module draws only the first
+23. Never infer base visibility from the total packet count or root weights.
+Other native layouts need their own validation before enabling them.
+
+### Native skin packets (experimental)
+
+`skin-convert <from-profile> <source> <to-profile> <target-core> <new.bin|-> [armor-hero-core]`
+
+- Profiles include rac1, rac2, rac3, rac3mp, rac4 and rac4mp. Use a Wrench
+  folder or core.bin and its adjacent numbered indexed PNGs. Target cores
+  supply the skeleton and scale. Only recognized hero hierarchies are supported.
+- For RAC2 and RAC3 campaign armor, use the mesh-only armor folder as source
+  and pass its matching campaign hero core as the final argument.
+- `skin-rac1 <uya-mp-folder|core.bin> <rac1-hero-core> <new.bin|->` selects
+  rac3mp to rac1. The older verified USK1 input still uses its original
+  fixed-layout output. The legacy skin-uya command has not changed targets.
+- A dash as output validates without writing. Existing files are never replaced.
+
+Native input produces an RSK1 test bundle. Its 32-byte little-endian header
+contains the magic, target joint count, base packet count, material table
+offset and count, image table offset and count, and vertex header width.
+Packet pointers are file offsets. Each material pair identifies a GIF tag
+offset and texture ID. Each aligned image entry stores ID, PNG length,
+width, height and PNG data. Only the base mesh is included. Unmatched
+joints follow a mapped ancestor. Optional attachments and LODs are omitted.
+These bundles require a renderer. They cannot replace core.bin or USK1 files.
+
+### Viewer bridge
+
+`python Decode-Viewer.py rac5 <GDE-or-payload> <new.json> [--offset N --size N]`
+
+`python Decode-Viewer.py rac6 <scene.cooked> <new.json> --offset N`
+
+Use decimal or 0x offsets. For RAC5 payloads use the viewer asset offset
+and size. For RAC6 use a GEOB offset. The helper imports the neighboring
+sm-asset-tools or sac-asset-viewer decoder. Use --viewer to specify its
+trusted local checkout. A dash streams JSON to stdout. mesh-convert accepts
+a dash for JSON stdin. All 30 cross-game pairs support intermediate JSON
+with explicit weight maps. No native RAC5 or RAC6 game writer is included.
+
+### RAC1 Novalis renderer test
+
+`Test-Novalis.py` targets NTSC-U Novalis with PCSX2 expanded RAM and PINE
+on port 28011. Only use trusted, locally produced bundles. The legacy preview
+uses 0x02400000 and 0x02420000. RAC1 RSK1 previews use 0x02440000 and
+support up to three square indexed unfiltered textures downsampled to at
+most 128 pixels. Run with the bundle path while stationary with the stock
+hero, then --restore on the same planet to restore the original draw table.
+Reload the level to refresh texture memory. Restart before changing bundles.
+Other levels and 32 MB memory are unsupported by this harness.
+
+After a Release build, run `python -B Test-Skins.py` to test synthetic
+remapping and preview assembly. Pass the Wrench games directory as an
+optional argument for 36 profile dry runs. These checks do not test visuals.
+
+### Level-independent PCSX2 preview
+
+Enter gameplay and stand still. Run the first command to check for a supported player class. Run the second to validate a trusted RSK1 skin without changing the game.
+
+```powershell
+python Test-Skin.py
+python Test-Skin.py my-skin.bin
+python Test-Skin.py my-skin.bin --expanded --apply
+python Test-Skin.py --expanded --restore
+```
+
+Only use live writes with PCSX2 extra EE memory enabled and the area starting at 0x02500000 free. The flag confirms your configuration. Restore before travel, loading a state or changing skins. Reload the level to refresh original textures. If multiple classes appear, add `--class-address 0x...` to select one. All actors sharing that class use the preview. This is a single-level test, with no automatic reapplication.
+
+RAC1�4 use the loaded actor, skeleton signature and material table. Unknown rigs and insufficient texture slots stop the preview. Size Matters and Secret Agent Clank support resource inspection only. Use `python Test-Skin.py --dump level.bin --game rac4` for read-only inspection or `python Test-Skins.py --levels "D:\PS2\ISOs\RAC Levels"` for fixture checks across available dumps. These checks do not verify in-game rendering.

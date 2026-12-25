@@ -8,6 +8,7 @@
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 	<ItemGroup>
+		<None Update="Decode-Viewer.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
 		<EmbeddedResource Include="catalog/rac?.csv" LogicalName="catalog.%(Filename).csv" />
 		<ReleaseRuntime Include="win-x64;linux-x64;osx-x64;osx-arm64" />
 	</ItemGroup>
